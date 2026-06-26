@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>新用户注册</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: "Microsoft YaHei", Arial, Helvetica, sans-serif;
+        background: #ffffff;
+        color: #333;
+      }
+
+      .wrap {
+        width: 680px;
+        margin: 60px auto 0;
+      }
+
+      .panel {
+        background: #fbf6ef;
+        border: 1px solid #e2d5c3;
+      }
+
+      .panel-title {
+        text-align: center;
+        padding: 10px 0;
+        background: #f5eadc;
+        border-bottom: 1px solid #e2d5c3;
+        font-size: 14px;
+        font-weight: 700;
+      }
+
+      .panel-body {
+        padding: 14px 14px 18px;
+      }
+
+      .section-title {
+        font-size: 12px;
+        font-weight: 700;
+        color: #333;
+        padding-bottom: 10px;
+        border-bottom: 1px solid #ece1d1;
+        margin-bottom: 14px;
+      }
+
+      .row {
+        display: grid;
+        grid-template-columns: 90px 170px 1fr;
+        align-items: center;
+        gap: 10px;
+        margin: 10px 0;
+      }
+
+      label {
+        text-align: right;
+        font-size: 12px;
+        color: #333;
+      }
+
+      input[type="text"],
+      input[type="password"] {
+        width: 100%;
+        height: 26px;
+        padding: 0 8px;
+        border: 1px solid #cfcfcf;
+        outline: none;
+        font-size: 12px;
+        background: #fff;
+      }
+
+      input[type="text"]:focus,
+      input[type="password"]:focus {
+        border-color: #9d9d9d;
+      }
+
+      .msg {
+        font-size: 12px;
+        line-height: 1;
+        min-height: 14px;
+        white-space: nowrap;
+      }
+
+      .msg.ok {
+        color: #1a8f2b;
+      }
+
+      .msg.err {
+        color: #d93025;
+      }
+
+      .actions {
+        display: flex;
+        justify-content: center;
+        margin-top: 14px;
+      }
+
+      .btn {
+        width: 70px;
+        height: 26px;
+        border: 1px solid #e59a43;
+        background: #ff9a2a;
+        color: #fff;
+        font-size: 12px;
+        cursor: pointer;
+      }
+
+      .btn:active {
+        transform: translateY(1px);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="panel">
+        <div class="panel-title">新用户注册</div>
+        <div class="panel-body">
+          <div class="section-title">基本信息</div>
+          <form id="registerForm" novalidate>
+            <div class="row">
+              <label for="username">用户名：</label>
+              <input id="username" name="username" type="text" autocomplete="username" />
+              <span id="usernameMsg" class="msg"></span>
+            </div>
+
+            <div class="row">
+              <label for="password">密码：</label>
+              <input id="password" name="password" type="password" autocomplete="new-password" />
+              <span id="passwordMsg" class="msg"></span>
+            </div>
+
+            <div class="row">
+              <label for="confirmPassword">确认密码：</label>
+              <input id="confirmPassword" name="confirmPassword" type="password" autocomplete="new-password" />
+              <span id="confirmPasswordMsg" class="msg"></span>
+            </div>
+
+            <div class="row">
+              <label for="phone">手机号码：</label>
+              <input id="phone" name="phone" type="text" inputmode="numeric" autocomplete="tel" maxlength="11" />
+              <span id="phoneMsg" class="msg"></span>
+            </div>
+
+            <div class="actions">
+              <button class="btn" type="submit">注册</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const form = document.getElementById("registerForm");
+      const els = {
+        username: document.getElementById("username"),
+        password: document.getElementById("password"),
+        confirmPassword: document.getElementById("confirmPassword"),
+        phone: document.getElementById("phone"),
+        usernameMsg: document.getElementById("usernameMsg"),
+        passwordMsg: document.getElementById("passwordMsg"),
+        confirmPasswordMsg: document.getElementById("confirmPasswordMsg"),
+        phoneMsg: document.getElementById("phoneMsg"),
+      };
+
+      function setMsg(msgEl, ok, text) {
+        msgEl.textContent = text || "";
+        msgEl.classList.toggle("ok", !!ok);
+        msgEl.classList.toggle("err", !ok && !!text);
+      }
+
+      function trim(v) {
+        return (v || "").replace(/^\s+|\s+$/g, "");
+      }
+
+      function validateUsername() {
+        const v = trim(els.username.value);
+        if (!v) {
+          setMsg(els.usernameMsg, false, "不能为空");
+          return false;
+        }
+        if (v.length < 2 || v.length > 20) {
+          setMsg(els.usernameMsg, false, "长度需为2-20位");
+          return false;
+        }
+        setMsg(els.usernameMsg, true, "正确！");
+        return true;
+      }
+
+      function validatePassword() {
+        const v = els.password.value || "";
+        if (!v) {
+          setMsg(els.passwordMsg, false, "不能为空");
+          return false;
+        }
+        if (v.length < 6 || v.length > 20) {
+          setMsg(els.passwordMsg, false, "长度需为6-20位");
+          return false;
+        }
+        setMsg(els.passwordMsg, true, "正确！");
+        return true;
+      }
+
+      function validateConfirmPassword() {
+        const v = els.confirmPassword.value || "";
+        if (!v) {
+          setMsg(els.confirmPasswordMsg, false, "不能为空");
+          return false;
+        }
+        if (v !== (els.password.value || "")) {
+          setMsg(els.confirmPasswordMsg, false, "两次密码不一致");
+          return false;
+        }
+        setMsg(els.confirmPasswordMsg, true, "正确！");
+        return true;
+      }
+
+      function validatePhone() {
+        const v = trim(els.phone.value);
+        if (!v) {
+          setMsg(els.phoneMsg, false, "不能为空");
+          return false;
+        }
+        if (!/^\d{11}$/.test(v)) {
+          setMsg(els.phoneMsg, false, "手机号必须为11位数字");
+          return false;
+        }
+        setMsg(els.phoneMsg, true, "正确！");
+        return true;
+      }
+
+      function validateAll() {
+        const okUsername = validateUsername();
+        const okPassword = validatePassword();
+        const okConfirm = validateConfirmPassword();
+        const okPhone = validatePhone();
+        return okUsername && okPassword && okConfirm && okPhone;
+      }
+
+      function focusFirstInvalid() {
+        if (!validateUsername()) return els.username.focus();
+        if (!validatePassword()) return els.password.focus();
+        if (!validateConfirmPassword()) return els.confirmPassword.focus();
+        if (!validatePhone()) return els.phone.focus();
+      }
+
+      els.username.addEventListener("blur", validateUsername);
+      els.password.addEventListener("blur", () => {
+        const ok = validatePassword();
+        if (els.confirmPassword.value) validateConfirmPassword();
+        return ok;
+      });
+      els.confirmPassword.addEventListener("blur", validateConfirmPassword);
+      els.phone.addEventListener("input", () => {
+        els.phone.value = (els.phone.value || "").replace(/[^\d]/g, "").slice(0, 11);
+      });
+      els.phone.addEventListener("blur", validatePhone);
+
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const ok = validateAll();
+        if (!ok) {
+          focusFirstInvalid();
+          return;
+        }
+        alert("注册成功！");
+        form.reset();
+        setMsg(els.usernameMsg, true, "");
+        setMsg(els.passwordMsg, true, "");
+        setMsg(els.confirmPasswordMsg, true, "");
+        setMsg(els.phoneMsg, true, "");
+      });
+    </script>
+  </body>
+</html>
